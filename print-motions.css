@@ -109,3 +109,20 @@
   .print-gallery-controls button{transition:none}
   .print-gallery-controls button:hover{transform:none}
 }
+
+/* Homepage: the same wall inside the Posters & campaigns section, under
+   its existing heading. The dark band runs edge to edge and the section
+   gives up its bottom padding so no cream strip is left underneath. */
+.poster-preview:has(.print-gallery--home){padding-bottom:0}
+.poster-preview .section-title{margin-bottom:45px}
+.print-gallery--home{padding:34px 0 46px;border-bottom:0}
+.print-gallery-hint{
+  margin:0;padding:0 5%;text-align:right;
+  font-size:14px;line-height:1.55;color:#c9bde0;
+}
+.print-gallery--home .print-gallery-stage{margin-top:10px}
+@media(max-width:760px){
+  .poster-preview .section-title{margin-bottom:30px}
+  .print-gallery--home{padding:26px 0 38px}
+  .print-gallery-hint{text-align:left;font-size:13px;max-width:300px}
+}
