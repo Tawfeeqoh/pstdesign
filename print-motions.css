@@ -1,0 +1,111 @@
+/* Print Ring hero entrance and Print Gallery poster wall.
+   Two motions Tawfeeqoh picked from the preview, recreated for the live site.
+   Everything else on the page keeps its existing motion. */
+
+/* ---------- Print Ring ---------- */
+/* Prints sweep round a curved ring in front of the wordmark, then settle
+   away as the draggable hero prints land. It never takes a tap: the hero
+   links, the project link and the WhatsApp button stay reachable, and the
+   ring removes itself once it has played. */
+.print-ring{
+  --ring-radius:min(36vw,500px);
+  position:absolute;inset:0;z-index:4;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;
+  perspective:1400px;overflow:hidden;
+}
+.print-ring-wheel{
+  position:relative;width:1px;height:1px;
+  transform-style:preserve-3d;
+  transform:translateY(9vh);
+  animation:print-ring-sweep 1750ms cubic-bezier(.23,1,.32,1) 120ms both;
+}
+.print-ring-print{
+  position:absolute;left:0;top:0;
+  width:clamp(72px,11.5vw,160px);aspect-ratio:4/5;
+  margin-left:calc(clamp(72px,11.5vw,160px) / -2);
+  margin-top:calc(clamp(72px,11.5vw,160px) * -0.625);
+  border:5px solid #eee9de;background:#eee9de;
+  box-shadow:0 18px 38px rgba(22,11,46,.35);
+  overflow:hidden;backface-visibility:hidden;
+  transform:rotateY(var(--ring-angle)) translateZ(var(--ring-radius));
+}
+.print-ring-print img{width:100%;height:100%;display:block;object-fit:cover}
+@keyframes print-ring-sweep{
+  0%{opacity:0;transform:translateY(16vh) rotateY(-115deg) scale(.82)}
+  14%{opacity:1}
+  72%{opacity:1;transform:translateY(9vh) rotateY(238deg) scale(1)}
+  100%{opacity:0;visibility:hidden;transform:translateY(7vh) rotateY(360deg) scale(1.04)}
+}
+@media(max-width:760px){
+  .print-ring{--ring-radius:44vw}
+  .print-ring-print{
+    width:26vw;margin-left:-13vw;margin-top:-16.25vw;border-width:4px;
+  }
+  .print-ring-wheel{transform:translateY(7vh)}
+  @keyframes print-ring-sweep{
+    0%{opacity:0;transform:translateY(13vh) rotateY(-115deg) scale(.82)}
+    14%{opacity:1}
+    72%{opacity:1;transform:translateY(7vh) rotateY(238deg) scale(1)}
+    100%{opacity:0;visibility:hidden;transform:translateY(5vh) rotateY(360deg) scale(1.04)}
+  }
+}
+
+/* ---------- Print Gallery poster wall ---------- */
+/* Posters hang on a curved, receding wall. It drifts slowly on its own,
+   pauses while a hand or cursor is on it, and a tap centres a poster
+   before the next tap opens it full in the existing viewer. */
+.print-gallery{
+  padding:70px 0 46px;overflow:hidden;
+  background:#160b2e;color:#f2efea;
+  border-bottom:1px solid #c4b0ff55;
+}
+.print-gallery-head{
+  padding:0 5%;display:flex;align-items:flex-end;justify-content:space-between;
+  gap:24px;flex-wrap:wrap;
+}
+.print-gallery-head h2{
+  margin:0;font-family:Display;font-weight:400;text-transform:uppercase;
+  font-size:clamp(52px,7.5vw,110px);line-height:.85;letter-spacing:-.025em;
+}
+.print-gallery-head h2 i{font-family:Georgia;font-weight:400;text-transform:lowercase;font-size:.75em}
+.print-gallery-head p{margin:0;max-width:330px;font-size:14px;line-height:1.55;color:#c9bde0}
+.print-gallery-stage{
+  position:relative;height:min(560px,72vw);min-height:400px;margin-top:26px;
+  perspective:1250px;overflow:hidden;cursor:grab;
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;
+}
+.print-gallery-stage.is-dragging{cursor:grabbing}
+.print-gallery-poster{
+  position:absolute;left:50%;top:50%;
+  width:min(300px,58vw);aspect-ratio:4/5;
+  margin-left:calc(min(300px,58vw) / -2);
+  margin-top:calc(min(300px,58vw) * -0.625);
+  padding:0;border:6px solid #eee9de;background:#eee9de;
+  box-shadow:0 26px 55px rgba(0,0,0,.5);
+  overflow:hidden;cursor:zoom-in;will-change:transform,opacity;
+}
+.print-gallery-poster img{
+  width:100%;height:100%;display:block;object-fit:contain;
+  background:#eee9de;pointer-events:none;
+}
+.print-gallery-controls{
+  padding:6px 5% 0;display:flex;align-items:center;justify-content:space-between;gap:18px;
+}
+.print-gallery-controls button{
+  background:none;color:inherit;border:1px solid #ffffff60;border-radius:999px;
+  padding:10px 20px;font-size:13px;transition:background .25s,color .25s,transform .18s;
+}
+.print-gallery-controls button:hover{background:#c4b0ff;color:#160b2e;transform:translateY(-2px)}
+.print-gallery-caption{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#c9bde0;text-align:center}
+@media(max-width:760px){
+  .print-gallery{padding:52px 0 38px}
+  .print-gallery-stage{height:470px;min-height:0}
+  .print-gallery-poster{width:min(248px,64vw);margin-left:calc(min(248px,64vw) / -2);margin-top:calc(min(248px,64vw) * -0.625);border-width:5px}
+  .print-gallery-head p{max-width:260px;font-size:13px}
+  .print-gallery-controls button{padding:9px 16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .print-ring{display:none}
+  .print-gallery-controls button{transition:none}
+  .print-gallery-controls button:hover{transform:none}
+}
