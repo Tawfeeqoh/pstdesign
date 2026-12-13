@@ -131,3 +131,18 @@ header.is-scrolled{height:66px;background:rgba(10,7,21,.9);color:#f2efea;backdro
   .whatsapp-fab:before{animation:none}
   .header-cta:hover,.whatsapp-fab:hover,.round-link:hover,.next-project:hover strong{transform:none}
 }
+
+/* Motion pass two, 12 Dec 2026: the first pass was too subtle to see, so
+   entrances are slower and larger, and the WhatsApp button no longer sits
+   on top of the hero project link. */
+.services-marquee-lane{animation-duration:19s}
+.hero-bottom{padding-right:190px}
+.spread-main,.spread-detail{transition:transform 450ms var(--ease-out)}
+.hero-card img,.spread-main img,.spread-detail img{transition:transform 600ms var(--ease-out)}
+@media(hover:hover) and (pointer:fine){
+  .hero-card:hover img{transform:scale(1.07)}
+  .spread-main:hover img,.spread-detail:hover img{transform:scale(1.06)}
+}
+@media(max-width:760px){
+  .hero-bottom{padding-right:76px}
+}

@@ -144,9 +144,10 @@ prints.forEach((print, index) => {
 
   if (!reducedMotion.matches) {
     state.animation = print.animate([
-      { opacity: 0.25, transform: `translateY(46px) rotate(${rotation * 1.8}deg) scale(0.96)` },
+      { opacity: 0, transform: `translateY(110px) rotate(${rotation * 2.4}deg) scale(0.9)` },
+      { opacity: 1, transform: `translateY(-14px) rotate(${rotation * 0.7}deg) scale(1.02)`, offset: 0.72 },
       { opacity: 1, transform: `translateY(0) rotate(${rotation}deg) scale(1)` }
-    ], { duration: 800, delay: 120 + index * 110, easing: easeOut, fill: 'backwards' });
+    ], { duration: 1150, delay: 350 + index * 220, easing: easeOut, fill: 'backwards' });
   }
 });
 
@@ -178,18 +179,18 @@ window.addEventListener('resize', () => {
 const dragHelp = document.getElementById('drag-help');
 if (dragHelp && !finePointer.matches) dragHelp.textContent = 'Swipe the prints';
 
-// Hero copy settles in around the prints. Everything starts partly visible,
-// so the first paint is never a blank lavender wall.
+// Hero copy settles in around the prints, slowly enough to actually see:
+// the giant lettering rises first, then the labels, then the project link.
 if (hero && !reducedMotion.matches) {
   [
-    ['.hero-top', 0],
-    ['.hero-name', 60],
-    ['.hero-bottom', 420]
+    ['.hero-name', 0],
+    ['.hero-top', 500],
+    ['.hero-bottom', 950]
   ].forEach(([selector, delay]) => {
     hero.querySelector(selector)?.animate([
-      { opacity: 0.35, transform: 'translateY(22px)' },
-      { opacity: 1, transform: 'translateY(0)' }
-    ], { duration: 650, delay, easing: easeOut, fill: 'backwards' });
+      { opacity: 0, translate: '0 90px' },
+      { opacity: 1, translate: '0 0' }
+    ], { duration: 1100, delay, easing: easeOut, fill: 'backwards' });
   });
 }
 
@@ -197,6 +198,7 @@ const revealTargets = document.querySelectorAll([
   '.work-image', '.section-title h2', '.section-title > a', '.about-strip p',
   '.project-body button', '.studio-collage', '.services-list p', '.spread-artboard',
   '.spread-intro h2', '.spread-intro > a', '.spread-title', '.spread-foot',
+  '.spread-main', '.spread-detail', '.pst-stat', '.poster-preview .section-title h2',
   '.designer-name', '.designer-description', '.bio h2', '.bio > p',
   '.contact-info a', '.enquiry label', '.enquiry input', '.enquiry textarea',
   '.enquiry button', '.project-intro > div', '.next-project .eyebrow',
@@ -210,20 +212,20 @@ if (!reducedMotion.matches && 'IntersectionObserver' in window) {
       const element = entry.target;
       const image = element.matches('.work-image, .project-body button');
       element.animate(image ? [
-        { clipPath: 'inset(15% 0 85% 0)', transform: 'translateY(35px)' },
-        { clipPath: 'inset(0 0 0 0)', transform: 'translateY(0)' }
+        { clipPath: 'inset(18% 0 82% 0)', translate: '0 60px', scale: '0.97' },
+        { clipPath: 'inset(0 0 0 0)', translate: '0 0', scale: '1' }
       ] : [
-        { opacity: 0, transform: 'translateY(30px)' },
-        { opacity: 1, transform: 'translateY(0)' }
+        { opacity: 0, translate: '0 75px', scale: '0.97' },
+        { opacity: 1, translate: '0 0', scale: '1' }
       ], {
-        duration: image ? 800 : 600,
-        delay: Math.min([...element.parentElement.children].indexOf(element), 5) * 70,
+        duration: image ? 1150 : 1000,
+        delay: Math.min([...element.parentElement.children].indexOf(element), 5) * 130,
         easing: image ? easeInOut : easeOut,
         fill: 'backwards'
       });
       observer.unobserve(element);
     });
-  }, { threshold: 0.12 });
+  }, { threshold: 0.05, rootMargin: '0px 0px -16% 0px' });
   revealTargets.forEach(element => observer.observe(element));
 }
 
@@ -269,7 +271,7 @@ if (counters.length && !reducedMotion.matches && 'IntersectionObserver' in windo
       countObserver.unobserve(element);
       const started = performance.now();
       const tick = now => {
-        const progress = Math.min((now - started) / 1200, 1);
+        const progress = Math.min((now - started) / 2200, 1);
         element.textContent = Math.round(target * (1 - Math.pow(1 - progress, 3)));
         if (progress < 1) requestAnimationFrame(tick);
       };
