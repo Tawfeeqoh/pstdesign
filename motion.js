@@ -410,3 +410,60 @@ if (contactFolio) {
   turn.addEventListener('click', event => flipCard(true, event));
   close.addEventListener('click', event => flipCard(false, event));
 }
+
+/* Lime curtain page transition, sitewide for internal navigation.
+   External, WhatsApp, new-tab, modified and hash links are left alone;
+   reduced motion navigates instantly; back/forward never traps. */
+(() => {
+  if (reducedMotion.matches) return;
+  const style = document.createElement('style');
+  style.textContent = '.pst-curtain{position:fixed;inset:0;z-index:999;background:#bbff5a;color:#160b2e;display:flex;align-items:center;justify-content:center;font:clamp(70px,14vw,180px)/1 Display,Arial,sans-serif;letter-spacing:-.04em;pointer-events:none;transform:translateY(101%)}.pst-curtain.is-covering{transform:translateY(0);transition:transform 460ms cubic-bezier(.77,0,.175,1)}.pst-curtain.is-leaving{transform:translateY(-101%);transition:transform 560ms cubic-bezier(.77,0,.175,1)}';
+  document.head.append(style);
+  const curtain = document.createElement('div');
+  curtain.className = 'pst-curtain';
+  curtain.setAttribute('aria-hidden', 'true');
+  curtain.textContent = 'pst';
+  document.body.append(curtain);
+
+  // Arriving through the curtain: start covered, then wipe away.
+  let arrived = false;
+  try {
+    arrived = sessionStorage.getItem('pst-curtain') === '1';
+    sessionStorage.removeItem('pst-curtain');
+  } catch { /* storage unavailable: plain arrival */ }
+  if (arrived) {
+    curtain.style.transform = 'translateY(0)';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      curtain.classList.add('is-leaving');
+      curtain.style.transform = '';
+      setTimeout(() => curtain.remove(), 650);
+    }));
+  }
+
+  // Back/forward cache restore must never show a stuck curtain.
+  addEventListener('pageshow', event => {
+    if (event.persisted) {
+      curtain.classList.remove('is-covering', 'is-leaving');
+      curtain.style.transform = 'translateY(101%)';
+    }
+  });
+
+  let leaving = false;
+  document.addEventListener('click', event => {
+    if (leaving || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.('a[href]');
+    if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return; // WhatsApp, Instagram, Drive…
+    if (!/\.html$/.test(url.pathname) && url.pathname !== '/') return;
+    if (url.pathname === location.pathname && url.search === location.search) return; // hash/same page
+    event.preventDefault();
+    leaving = true;
+    try { sessionStorage.setItem('pst-curtain', '1'); } catch { /* ignore */ }
+    curtain.classList.remove('is-leaving');
+    curtain.style.transform = '';
+    requestAnimationFrame(() => curtain.classList.add('is-covering'));
+    setTimeout(() => { location.href = url.href; }, 500);
+  });
+})();
